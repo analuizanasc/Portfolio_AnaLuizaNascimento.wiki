@@ -1,4 +1,4 @@
-## COMPLAINT CREATION
+## Complaint creation
 
 | Rule ID | Business Rule |
 |----------|-----------------------|
@@ -9,27 +9,27 @@
 | RN005 | All new complaints are initially set to the status “not approved.” |
 | RN006 | New complaints start with zero likes. |
 
-## COMPLAINT LIKES
+## Complaint likes
 
 | Rule ID | Business Rule |
 |----------|-----------------------|
 | RN007 | A resident can only like an existing complaint. |
 | RN008 | A resident cannot like the same complaint more than once. |
 
-## COMPLAINT APPROVAL
+## Complaint approval
 
 | Rule ID | Business Rule |
 |----------|-----------------------|
 | RN009 | Only existing complaints can be approved. |
 | RN010 | Approving a complaint updates its status to “approved.” |
 
-## COMPLAINT DELETION
+## Complaint deletion
 
 | Rule ID | Business Rule |
 |----------|-----------------------|
 | RN011 | Only existing complaints can be deleted. |
 
-## COMPLAINT VISIBILITY AND FILTERING
+## Complaint visibility and filtering
 
 | Rule ID | Business Rule |
 |----------|-----------------------|
@@ -38,14 +38,14 @@
 | RN014 | Approved complaints can be searched by complainant name (case-insensitive). |
 | RN015 | There is a dedicated view for pending (not approved) complaints. |
 
-## DATA FORMATTING FOR PUBLIC VIEW
+## Data formatting for public view
 
 | Rule ID | Business Rule |
 |----------|-----------------------|
 | RN016 | When displaying complaints publicly, the complainant ID and approval status must be hidden. |
 | RN017 | The number of likes must be shown as a total count, not as a list of individual residents who liked the complaint. |
 
-## AUTHENTICATION AND AUTHORIZATION
+## Authentication and authorization
 
 | Rule ID | Business Rule |
 |----------|-----------------------|
@@ -53,7 +53,7 @@
 | RN019 | Approval, deletion, and viewing of pending complaints are restricted to users with the `admin` role. |
 | RN020 | Only users with the `resident` role can like a complaint or perform regional searches. |
 
-## RESIDENT MANAGEMENT
+## Resident management
 
 | Rule ID | Business Rule |
 |----------|-----------------------|
@@ -62,7 +62,7 @@
 | RN023 | Resident passwords must be securely stored using encryption (hashing). |
 | RN024 | Geographic coordinates are generated for each resident based on their address. |
 
-## COMPLAINT FILTERING AND DATA
+## Complaint filtering and data
 
 | Rule ID | Business Rule |
 |----------|-----------------------|
