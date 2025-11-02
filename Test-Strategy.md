@@ -1,31 +1,73 @@
-### Test Strategy
+### Business Rules Analysis for Testing
 
-| ID | Business Rule  | System Input | Value Range | Test Technique | Justification for Technique Selection |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **BR001** | New complaints receive a unique and sequential ID. | Creating a new complaint. | N/A (ID is system-generated). | State Transition Test | Creating a complaint changes the system state by incrementing the ID sequence. |
-| **BR002** | The full address of a complaint is the combination of street, number, and complement. | Creating a complaint with fields `street`, `number`, `complement`. | `street`: valid/invalid string; `number`: valid/invalid string/int; `complement`: valid/invalid string. | Equivalence Partitioning | Different address types (valid and invalid) are grouped to test field combination logic. |
-| **BR003** | Geographic coordinates are generated for each complaint based on the address. | Creating a complaint with an address. | Addresses that can be geocoded vs. those that cannot. | Equivalence Partitioning | Splits addresses into two partitions: ones resulting in valid coordinates and ones that fail. |
-| **BR004** | Complaints can be created anonymously. | Creating a complaint with the anonymity option. | Anonymous (true), Non-anonymous (false). | Equivalence Partitioning | There are two clear input partitions: the complaint is anonymous or identified. |
-| **BR005** | New complaints are set with the status "not approved". | Creating a new complaint. | N/A (status is system-defined). | State Transition Test | The complaint transitions to the initial state “not approved” right after creation. |
-| **BR006** | New complaints start with zero likes. | Creating a new complaint. | N/A (likes initialized by the system). | State Transition Test | The complaint is created and its initial like counter state is “zero”. |
-| **BR007** | A resident can only like an existing complaint. | Like complaint (`resident ID`, `complaint ID`). | `complaint ID`: existing, non-existing. | Equivalence Partitioning | The input `complaint ID` is split into two classes: IDs that exist in the database and those that do not. |
-| **BR008** | A resident cannot like the same complaint more than once. | Like complaint (`resident ID`, `complaint ID`). | Complaint already liked or not yet liked. | Decision Table | The like action depends on two conditions: whether the complaint exists and whether the resident has already liked it. |
-| **BR009** | Only existing complaints can be approved. | Approve complaint (`complaint ID`). | `complaint ID`: existing, non-existing. | Equivalence Partitioning | The input `complaint ID` is split into two classes: IDs that exist in the system and those that do not. |
-| **BR010** | Approving a complaint changes its status to “approved”. | Approve complaint (`complaint ID`). | Complaint with status “not approved”. | State Transition Test | The approve action causes a direct change from “not approved” to “approved”. |
-| **BR011** | Only existing complaints can be deleted. | Delete complaint (`complaint ID`). | `complaint ID`: existing, non-existing. | Equivalence Partitioning | The input `complaint ID` is split into two classes: IDs that exist and those that do not. |
-| **BR012** | The public can only view approved complaints. | Search/List complaints (public view). | Complaints with status “approved” vs. “not approved”. | Equivalence Partitioning | The system must filter and return only complaints from the “approved” partition. |
-| **BR013** | Approved complaints can be filtered by type. | Search complaints with `type` filter. | `type`: valid (“security”, etc.), invalid (“other”). | Equivalence Partitioning | The input `type` is divided into valid (6 types) and invalid partitions. |
-| **BR014** | Approved complaints can be searched by reporter name. | Search complaints by reporter `name`. | Exact name, case variation, non-existing name. | Equivalence Partitioning | Search input is partitioned to cover different text matching scenarios. |
-| **BR015** | There is a separate view for pending complaints. | Access pending complaints view (Admin). | N/A (Feature access). | State Transition Test | The test validates access to a specific “view” (state) restricted to the admin profile. |
-| **BR016** | Reporter ID and status are hidden publicly. | Search/List complaints (public view). | Anonymous and non-anonymous complaints. | Equivalence Partitioning | The system output must consistently hide sensitive data for both input types. |
-| **BR017** | The number of likes is displayed as a total count. | View a complaint. | Complaint with 0, 1, and N likes. | Boundary Value Analysis | Tests boundaries (0, 1) and a typical value (N) to ensure accurate like count display. |
-| **BR018** | The system distinguishes between `admin` and `resident` profiles. | Login (`email`, `password`). | Admin credentials, Resident credentials, Invalid credentials. | Equivalence Partitioning | Login credentials are divided into partitions that determine the user profile type. |
-| **BR019** | Approve, delete, and view pending actions are restricted to `admin`. | Access moderation features. | Admin user, Resident user, Unauthenticated user. | Decision Table | Access depends on two conditions: user role and feature accessed. |
-| **BR020** | Like and region search features are restricted to `resident`. | Access resident features. | Resident user, Admin user, Unauthenticated user. | Decision Table | Access depends on user role and feature being used. |
-| **BR021** | Resident registration requires specific fields. | Resident registration form. | Fields correctly filled, empty fields, invalid formats. | Boundary Value Analysis | For numeric fields (`number of residents`), boundaries (0, 1) are tested. For others, equivalence is used. |
-| **BR022** | Resident `email` must be unique. | Resident registration (`email`). | Existing email, New email. | Equivalence Partitioning | The input `email` is split into two partitions: already used and unused. |
-| **BR023** | Resident password is securely stored. | Resident registration (`password`). | N/A (Implementation verification). | N/A | Non-functional requirement. Validation involves inspecting the database to confirm hashing. |
-| **BR024** | Geographic coordinates are generated for each resident. | Register resident with address. | Addresses that can be geocoded vs. those that cannot. | Equivalence Partitioning | Splits addresses into two partitions: valid coordinates and failed attempts. |
-| **BR025** | Residents can search for complaints within a 10km radius. | Regional search (logged-in resident). | Complaints at 9.9km, 10km, and 10.1km. | Boundary Value Analysis | Tests boundary values (10km), slightly inside, and slightly outside to validate radius logic. |
-| **BR026** | Creation date and time are recorded. | Creating a new complaint. | N/A (system-generated). | N/A | System-generated value. Validation checks if the field is filled after creation. |
-| **BR027** | Complaint must be classified under a valid type. | Creating complaint (`complaint type`). | One of six valid types, invalid type. | Equivalence Partitioning | Input divided into one partition with six valid values and another with invalid values. |
+**Complaint Creation**
+
+| ID | Business Rule | System Input | Value Range | Test Technique |
+| :--- | :--- | :--- | :--- | :--- |
+| **RN001** | New complaints receive a unique and sequential ID. | Creation of a new complaint. | N/A (ID is generated by the system). | State Transition Test |
+| **RN002** | The complete address of the complaint is the combination of street, number, and complement. | Complaint creation with the fields `street`, `number`, `complement`. | `street`: Valid/invalid string; `number`: Valid/invalid String/Int; `complement`: Valid/invalid string. | Equivalence Partitioning |
+| **RN003** | Geographical coordinates are generated for each complaint based on the address. | Complaint creation with an address. | Addresses that can be geocoded vs. addresses that cannot. | Equivalence Partitioning |
+| **RN004** | Complaints can be created anonymously. | Complaint creation with the anonymity option. | Anonymous (true), Not anonymous (false). | Equivalence Partitioning |
+| **RN005** | New complaints are set with the status "not approved". | Creation of a new complaint. | N/A (status is defined by the system). | State Transition Test |
+| **RN006** | New complaints start with zero likes. | Creation of a new complaint. | N/A (likes are initialized by the system). | State Transition Test |
+
+**Complaint Like**
+
+| ID | Business Rule | System Input | Value Range | Test Technique |
+| :--- | :--- | :--- | :--- | :--- |
+| **RN007** | A resident can only like a complaint that exists. | Like complaint (`resident ID`, `complaint ID`). | `complaint ID`: Existing, Non-existent. | Equivalence Partitioning |
+| **RN008** | A resident cannot like the same complaint more than once. | Like complaint (`resident ID`, `complaint ID`). | Complaint already liked by the resident, Complaint not yet liked by the resident. | Decision Table |
+
+**Complaint Approval**
+
+| ID | Business Rule | System Input | Value Range | Test Technique |
+| :--- | :--- | :--- | :--- | :--- |
+| **RN009** | Only existing complaints can be approved. | Approve complaint (`complaint ID`). | `complaint ID`: Existing, Non-existent. | Equivalence Partitioning |
+| **RN010** | Approving a complaint changes its status to "approved". | Approve complaint (`complaint ID`). | Complaint with "not approved" status. | State Transition Test |
+
+**Complaint Deletion**
+
+| ID | Business Rule | System Input | Value Range | Test Technique |
+| :--- | :--- | :--- | :--- | :--- |
+| **RN011** | Only existing complaints can be deleted. | Delete complaint (`complaint ID`). | `complaint ID`: Existing, Non-existent. | Equivalence Partitioning |
+
+**Complaint Visibility and Filtering**
+
+| ID | Business Rule | System Input | Value Range | Test Technique |
+| :--- | :--- | :--- | :--- | :--- |
+| **RN012** | The public can only view approved complaints. | Search/List complaints (public view). | Complaints with "approved" status vs. "not approved". | Equivalence Partitioning |
+| **RN013** | Approved complaints can be filtered by type. | Search complaints with `type` filter. | `type`: Valid ("security", etc.), Invalid ("other"). | Equivalence Partitioning |
+| **RN014** | Approved complaints can be searched by the complainant's name. | Search complaints by complainant's `name`. | Exact name, Name with case variation, Non-existent name. | Equivalence Partitioning |
+| **RN015** | There is a separate view for pending complaints. | Access the pending complaints view (ADM). | N/A (Access to a feature). | State Transition Test |
+
+**Data Formatting for Public View**
+
+| ID | Business Rule | System Input | Value Range | Test Technique |
+| :--- | :--- | :--- | :--- | :--- |
+| **RN016** | Complainant ID and status are hidden publicly. | Search/List complaints (public view). | Anonymous complaints, Non-anonymous complaints. | Equivalence Partitioning |
+| **RN017** | The number of likes is displayed as a total count. | View a complaint. | Complaint with 0, 1, and N likes. | Boundary Value Analysis |
+
+**Authentication and Authorization**
+
+| ID | Business Rule | System Input | Value Range | Test Technique |
+| :--- | :--- | :--- | :--- | :--- |
+| **RN018** | The system differentiates between `admin` and `resident` profiles. | Login (`email`, `password`). | `admin` credentials, `resident` credentials, Invalid credentials. | Equivalence Partitioning |
+| **RN019** | Approve, delete, and view pending functions are restricted to `admin`. | Access moderation functionalities. | `admin` user, `resident` user, Not logged in user. | Decision Table |
+| **RN020** | Liking and searching by region are restricted to `resident`. | Access resident functionalities. | `resident` user, `admin` user, Not logged in user. | Decision Table |
+
+**Resident Management**
+
+| ID | Business Rule | System Input | Value Range | Test Technique |
+| :--- | :--- | :--- | :--- | :--- |
+| **RN021** | Resident registration requires specific fields. | Resident registration form. | Fields filled correctly, empty fields, fields with invalid formats. | Boundary Value Analysis |
+| **RN022** | The resident's `email` must be unique. | Resident registration (`email`). | Email already existing in the system, New email. | Equivalence Partitioning |
+| **RN023** | The resident's password is stored securely. | Resident registration (`password`). | N/A (Implementation check). | N/A |
+| **RN024** | Geographical coordinates are generated for each resident. | Resident registration with address. | Addresses that can be geocoded vs. addresses that cannot. | Equivalence Partitioning |
+
+**Complaint Filtering and Data**
+
+| ID | Business Rule | System Input | Value Range | Test Technique |
+| :--- | :--- | :--- | :--- | :--- |
+| **RN025** | Residents search for complaints within a 10km radius. | Search by region (logged in resident). | Complaints at 9.9km, 10km, and 10.1km. | Boundary Value Analysis |
+| **RN026** | The creation date and time are recorded. | Creation of a new complaint. | N/A (system-generated). | N/A |
+| **RN027** | The complaint must be classified into a valid type. | Complaint creation (`complaint type`). | One of the 6 valid types, an invalid type. | Equivalence Partitioning |
