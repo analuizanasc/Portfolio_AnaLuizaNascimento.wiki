@@ -2,6 +2,8 @@
 
 This document presents the Test Plan and Strategy for the **Complaint System API**, a platform designed for residents to log and track complaints, while administrators manage and moderate these requests.
 
+![Complaints API](https://github.com/user-attachments/assets/111f47e8-9929-407c-9294-6fd790fc9b78)
+
 The structure of this plan is adapted from the ISO-29119-3 standard and is organized into the following sections:
 *   [Epic and User Stories](#2-user-stories-and-test-effort-estimation)
 *   [Test Conditions](#3-test-conditions-and-layers)
