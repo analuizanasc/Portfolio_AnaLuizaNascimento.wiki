@@ -1,6 +1,17 @@
 # Plano e Estratégia de Testes Adaptada
 
-Baseado na ISO-29119-3.
+Este documento apresenta o Plano e a Estratégia de Testes para a API do **Sistema de Reclamações**, uma plataforma projetada para que moradores possam registrar e acompanhar denúncias, enquanto administradores gerenciam e moderam essas solicitações.
+
+![Complaints API](https://github.com/user-attachments/assets/9a3bfd9f-dbc8-4dea-b5e0-d2203f0c5da1)
+
+A estrutura deste plano foi adaptada do padrão ISO-29119-3 e está organizada nas seguintes seções:
+*   [Épico e User Stories](#2-user-stories-e-estimativa-de-esforço-em-testes)
+*   [Condições de Teste](#3-condições-de-teste-e-camadas)
+*   [Automação de Teste](#4-automação-de-teste)
+*   [Mapeamento de Dados](#5-mapeamento-de-dados-de-teste)
+*   [Testes Exploratórios](#6-testes-exploratórios)
+
+O projeto de automação foca em validar a lógica de negócio, a integração dos componentes e a segurança da API, utilizando um conjunto de ferramentas robustas do ecossistema Node.js. Para a definição dos cenários, foram aplicadas técnicas de teste como **Partição de Equivalência**, **Análise de Valor Limite** e **Teste de Transição de Estado**, garantindo uma cobertura eficaz das regras.
 
 ## 1. Épico e Estimativa Geral de Esforço em Testes
 
@@ -43,10 +54,10 @@ Baseado na ISO-29119-3.
 
 | ID    | Condição                                                    | Resultado Esperado                               | Camada | Automação |
 | :---- | :---------------------------------------------------------- | :----------------------------------------------- | :----- | :-------- |
-| CT014 | Tentar curtir uma denúncia com um ID existente              | A curtida é registrada e a contagem aumenta.     | API    | Sim       |
-| CT015 | Tentar curtir uma denúncia com um ID inexistente            | O sistema deve retornar um erro de "não encontrado". | API    | Sim       |
-| CT016 | Curtir uma denúncia pela primeira vez                       | A contagem de curtidas aumenta em 1.             | API    | Sim       |
-| CT017 | Tentar curtir a mesma denúncia uma segunda vez com o mesmo usuário | A contagem de curtidas não deve aumentar.        | API    | Sim       |
+| CT014 | Tentar curtir uma denúncia com um ID existente              | A curtida é registrada e a contagem aumenta.     | API    | Não       |
+| CT015 | Tentar curtir uma denúncia com um ID inexistente            | O sistema deve retornar um erro de "não encontrado". | API    | Não       |
+| CT016 | Curtir uma denúncia pela primeira vez                       | A contagem de curtidas aumenta em 1.             | API    | Não       |
+| CT017 | Tentar curtir a mesma denúncia uma segunda vez com o mesmo usuário | A contagem de curtidas não deve aumentar.        | API    | Não       |
 
 ### 3.3. US003: Aprovação e Exclusão de denúncia
 
@@ -63,8 +74,8 @@ Baseado na ISO-29119-3.
 | ID    | Condição                                                    | Resultado Esperado                                       | Camada | Automação |
 | :---- | :---------------------------------------------------------- | :------------------------------------------------------- | :----- | :-------- |
 | CT023 | Listar denúncias na visão pública                           | Apenas denúncias com status "aprovada" são exibidas.     | API    | Sim       |
-| CT024 | Filtrar denúncias por um tipo válido                         | Apenas denúncias daquele tipo são retornadas.            | API    | Sim       |
-| CT025 | Filtrar denúncias por um tipo inválido                       | A lista de retorno é vazia.                              | API    | Sim       |
+| CT024 | Filtrar denúncias por um tipo válido                         | Apenas denúncias daquele tipo são retornadas.            | API    | Não       |
+| CT025 | Filtrar denúncias por um tipo inválido                       | A lista de retorno é vazia.                              | API    | Não       |
 | CT026 | Pesquisar pelo nome exato de um denunciante                 | A denúncia correta é retornada.                          | API    | Não       |
 | CT029 | Visualizar uma denúncia não anônima na visão pública        | O ID do denunciante não é exibido.                       | API    | Sim       |
 | CT030 | Visualizar uma denúncia na visão pública                    | O campo de status não é exibido.                         | API    | Sim       |
@@ -93,14 +104,25 @@ Baseado na ISO-29119-3.
 
 ## 4. Automação de Teste
 
-| User Story | Cenários Automatizados | Ferramentas |
+### 4.1. Ferramentas de Automação
+
+| Ferramenta | Uso                               | Camada |
 | :--- | :--- | :--- |
-| US001 | Todos os cenários de criação e validação de campos. | Mocha, Chai |
-| US002 | Cenários de curtida e tentativa de curtida duplicada. | Mocha, Chai |
-| US003 | Cenários de aprovação e exclusão por ID. | Mocha, Chai |
-| US004 | Cenários de visibilidade e filtros básicos. | Mocha, Chai |
-| US005 | Cenários de login para `admin` e `morador`, e validação de permissões. | Mocha, Chai |
-| US006 | Cenários de cadastro de morador, validação de campos e email único. | Mocha, Chai |
+| Mocha | Framework de testes para Node.js | API |
+| Chai | Biblioteca de asserção para BDD/TDD | API |
+| Supertest | Biblioteca para testar APIs HTTP | API |
+
+### 4.2. Casos de Teste Automatizados
+
+A escolha dos casos de teste a serem automatizados foi baseada em uma análise de risco do produto, levando em consideração a criticidade das funcionalidades e o tempo estimado para a execução do projeto. Foram priorizados os fluxos principais que garantem a integridade e o funcionamento essencial do sistema.
+
+| User Story | Casos de Teste Automatizados | Ferramentas |
+| :--- | :--- | :--- |
+| US001 | Todos os casos de teste de criação e validação de campos. | Mocha, Chai |
+| US003 | Casos de teste de aprovação e exclusão por ID. | Mocha, Chai |
+| US004 | Casos de teste de visibilidade. | Mocha, Chai |
+| US005 | Casos de teste de login para `admin` e `morador`, e validação de permissões. | Mocha, Chai |
+| US006 | Casos de teste de cadastro de morador, validação de campos e email único. | Mocha, Chai |
 
 ## 5. Mapeamento de Dados de Teste
 
@@ -112,3 +134,14 @@ Baseado na ISO-29119-3.
 | CT015 | `{ "complaintId": "9999" }` (ID inexistente) |
 | CT039 | `{ "email": "usuario@inexistente.com", "senha": "senhaerrada" }` |
 | CT047 | `{ "nome": "Usuário Repetido", "email": "email@existente.com", "cpf": "12345678900" }` |
+
+## 6. Testes Exploratórios
+
+Para complementar os testes estruturados, será aplicada uma abordagem de testes exploratórios guiada pela heurística **VADER**, que foca em áreas críticas da API.
+
+VADER é um mnemônico para:
+*   **V**erbs (Verbos): Validar o uso correto e incorreto dos verbos HTTP (`GET`, `POST`, `PUT`, `DELETE`).
+*   **A**uthorization (Autorização): Testar as permissões de acesso, tentando realizar ações com perfis diferentes (`admin`, `morador`) e sem autenticação.
+*   **D**ata (Dados): Enviar dados em formatos inesperados, como tipos incorretos, valores nulos, vazios ou maliciosos (XSS, SQL Injection).
+*   **E**rrors (Erros): Verificar se as mensagens de erro são claras e se os códigos de status HTTP são retornados corretamente.
+*   **R**esponsiveness (Capacidade de resposta): Analisar o tempo de resposta e o comportamento da API sob múltiplas requisições.
