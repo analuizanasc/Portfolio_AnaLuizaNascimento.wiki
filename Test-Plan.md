@@ -1,1 +1,0 @@
-A test plan is a detailed document that outlines the strategy, scope, resources, and schedule for testing activities in a software project. It serves as a roadmap for the testing process, ensuring that all aspects of the software are evaluated to meet the desired quality standards.
