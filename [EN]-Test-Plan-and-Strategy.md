@@ -2,7 +2,7 @@
 
 This document presents the Test Plan and Strategy for the **Complaint System API**, a platform designed for residents to log and track complaints, while administrators manage and moderate these requests.
 
-![Complaints API](https://github.com/user-attachments/assets/111f47e8-9929-407c-9294-6fd790fc9b78)
+![Complaints API](https://github.com/user-attachments/assets/45a4a67e-89b7-40fd-9d28-ab90cbb58485)
 
 The structure of this plan is adapted from the ISO-29119-3 standard and is organized into the following sections:
 *   [Epic and User Stories](#2-user-stories-and-test-effort-estimation)
@@ -34,51 +34,56 @@ The automation project focuses on validating the business logic, component integ
 
 ### 3.1. US001: Complaint Creation
 
-| ID    | Test Condition                                     | Expected Result                                | Layer | Automation |
-| :---- | :------------------------------------------------- | :--------------------------------------------- | :---- | :--------- |
-| CT001 | Create a complaint                                 | A unique and sequential ID should be generated.| API   | Yes        |
-| CT008 | Create an anonymous complaint                      | The complainant's ID is not saved.             | API   | Yes        |
-| CT009 | Create a non-anonymous complaint                   | The complainant's ID is saved.                 | API   | Yes        |
-| CT013 | Attempt to create a complaint with an invalid type | The system should return a validation error.   | API   | Yes        |
+| ID    | Test Condition                                     | Expected Result                                | Priority   | Layer | Automation |
+| :---- | :------------------------------------------------- | :--------------------------------------------- | :------- | :---- | :--------- |
+| CT001 | Create a complaint                                 | A unique and sequential ID should be generated.| 🔴 High    | API   | Yes        |
+| CT008 | Create an anonymous complaint                      | The complainant's ID is not saved.             | 🔴 High    | API   | Yes        |
+| CT009 | Create a non-anonymous complaint                   | The complainant's ID is saved.                 | 🔴 High    | API   | Yes        |
+| CT010 | Create a new complaint                             | The initial status should be "not approved".   | 🔴 High    | API   | Yes        |
+| CT013 | Attempt to create a complaint with an invalid type | The system should return a validation error.   | 🟡 Medium  | API   | Yes        |
+| CT005 | Create a complaint with an invalid `number` field (text) | The system should return a validation error.   | 🟡 Medium  | API   | Yes        |
+| CT011 | Create a new complaint                             | The like counter is initialized to 0.          | 🟢 Low     | API   | Yes        |
 
 ### 3.2. US002: Complaint Likes
 
-| ID    | Test Condition                                               | Expected Result                                | Layer | Automation |
-| :---- | :----------------------------------------------------------- | :--------------------------------------------- | :---- | :--------- |
-| CT014 | Attempt to like an existing complaint                        | The like is registered and the count increases.| API   | No         |
-| CT015 | Attempt to like a non-existing complaint                     | The system should return a "not found" error.  | API   | No         |
-| CT016 | Like a complaint for the first time                          | The like count increases by 1.                 | API   | No         |
-| CT017 | Attempt to like the same complaint a second time             | The like count should not increase.            | API   | No         |
+| ID    | Test Condition                                               | Expected Result                                | Priority   | Layer | Automation |
+| :---- | :----------------------------------------------------------- | :--------------------------------------------- | :------- | :---- | :--------- |
+| CT016 | Like a complaint for the first time                          | The like count increases by 1.                 | 🟡 Medium  | API   | No         |
+| CT017 | Attempt to like the same complaint a second time             | The like count should not increase.            | 🟡 Medium  | API   | No         |
+| CT015 | Attempt to like a non-existing complaint                     | The system should return a "not found" error.  | 🟢 Low     | API   | No         |
 
 ### 3.3. US003: Complaint Approval and Deletion
 
-| ID    | Test Condition                               | Expected Result                                | Layer | Automation |
-| :---- | :------------------------------------------- | :--------------------------------------------- | :---- | :--------- |
-| CT018 | Approve an existing complaint                | The complaint status changes to "approved".    | API   | Yes        |
-| CT021 | Delete an existing complaint                 | The complaint is removed from the system.      | API   | Yes        |
+| ID    | Test Condition                               | Expected Result                                | Priority   | Layer | Automation |
+| :---- | :------------------------------------------- | :--------------------------------------------- | :------- | :---- | :--------- |
+| CT020 | Approve a complaint with "not approved" status | The status changes to "approved".              | 🔴 High    | API   | Yes        |
+| CT021 | Attempt to delete an existing complaint      | The complaint is removed from the system.      | 🔴 High    | API   | Yes        |
+| CT019 | Attempt to approve a non-existing complaint  | The system should return a "not found" error.  | 🟡 Medium  | API   | Yes        |
 
 ### 3.4. US004: Complaint Visibility and Filtering
 
-| ID    | Test Condition                               | Expected Result                                | Layer | Automation |
-| :---- | :------------------------------------------- | :--------------------------------------------- | :---- | :--------- |
-| CT023 | List complaints in public view               | Only "approved" complaints are displayed.      | API   | Yes        |
-| CT024 | Filter complaints by a valid type            | Only complaints of that type are returned.     | API   | No         |
+| ID    | Test Condition                               | Expected Result                                | Priority   | Layer | Automation |
+| :---- | :------------------------------------------- | :--------------------------------------------- | :------- | :---- | :--------- |
+| CT023 | List complaints in public view               | Only "approved" complaints are displayed.      | 🔴 High    | API   | Yes        |
+| CT029 | View a non-anonymous complaint in public view| The complainant's ID is not displayed.         | 🔴 High    | API   | Yes        |
+| CT024 | Filter complaints by a valid type            | Only complaints of that type are returned.     | 🟡 Medium  | API   | No         |
 
 ### 3.5. US005: Authentication and Authorization
 
-| ID    | Test Condition                               | Expected Result                                | Layer | Automation |
-| :---- | :------------------------------------------- | :--------------------------------------------- | :---- | :--------- |
-| CT037 | Login with `admin` credentials               | The returned profile is `admin`.               | API   | Yes        |
-| CT038 | Login with `resident` credentials            | The returned profile is `resident`.            | API   | Yes        |
-| CT039 | Attempt to login with invalid credentials    | The system returns an authentication error.    | API   | Yes        |
-| CT040 | Attempt to approve a complaint as a `resident` | The system returns an authorization error.     | API   | Yes        |
+| ID    | Test Condition                               | Expected Result                                | Priority   | Layer | Automation |
+| :---- | :------------------------------------------- | :--------------------------------------------- | :------- | :---- | :--------- |
+| CT037 | Login with `admin` credentials               | The returned profile is `admin`.               | 🔴 High    | API   | Yes        |
+| CT038 | Login with `resident` credentials            | The returned profile is `resident`.            | 🔴 High    | API   | Yes        |
+| CT040 | Attempt to approve a complaint as a `resident` | The system returns an authorization error.     | 🔴 High    | API   | Yes        |
+| CT039 | Attempt to login with invalid credentials    | The system returns an authentication error.    | 🟡 Medium  | API   | Yes        |
 
 ### 3.6. US006: Resident Management
 
-| ID    | Test Condition                               | Expected Result                                | Layer | Automation |
-| :---- | :------------------------------------------- | :--------------------------------------------- | :---- | :--------- |
-| CT045 | Register a resident with a missing required field | The system returns a required field error.     | API   | Yes        |
-| CT047 | Register a resident with an existing email   | The system returns an "email already registered" error. | API   | Yes        |
+| ID    | Test Condition                               | Expected Result                                | Priority   | Layer | Automation |
+| :---- | :------------------------------------------- | :--------------------------------------------- | :------- | :---- | :--------- |
+| CT048 | Register a resident with a new email         | The registration is successful.                | 🔴 High    | API   | Yes        |
+| CT047 | Register a resident with an existing email   | The system returns an "email already registered" error. | 🔴 High    | API   | Yes        |
+| CT045 | Register a resident with a missing required field | The system returns a required field error.     | 🟡 Medium  | API   | Yes        |
 
 ## 4. Test Automation
 
