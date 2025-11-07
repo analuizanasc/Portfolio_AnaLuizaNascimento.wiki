@@ -1,3 +1,7 @@
+
+<img width="1584" height="396" alt="image" src="https://github.com/user-attachments/assets/3a8aa31b-c61a-4f51-be85-78171df5a069" />
+
+
 ## [EN] Welcome to the Portfolio_AnaLuizaNascimento wiki
 
 This is a personal portfolio project suggested by Júlio de Lima during his mentoring program. I developed the software using generative AI tools, created the test plan, and executed the testing process.
